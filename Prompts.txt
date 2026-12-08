@@ -1,0 +1,20 @@
+1) I want a 3D model of my car's gear knob (a Lancia Y).
+I created the STL of my current knob, removed from the car (without the top part that shows the gears). I made it with Hunyuan; the STL is in hunyuan.stl.
+It is a realistic model of my knob as it is now, but the top part is damaged/worn and should be fixed so that the edges are uniform.
+So start from this model, considering that at the bottom the outer cylinder diameter is 22 mm, while the inner diameter of the hollow cylinder is 11 mm along the uncut side and 13 mm including the cut; the cut is 3 mm wide.
+Rescale everything from these measurements.
+First, I would like you to fix the knob as if it were new (without the worn parts, which you should rebuild), and in the same STL create a snap-in part to insert, carrying the gear numbers.
+You can find an example in "Pomello Lancia.stl" and could start from it, but make the numbers easy to read and not annoying for a hand resting on top.
+Also keep in mind that a hole must go through the knob and a screw must be able to pass and fix the knob firmly.
+Give me one STL with the two objects that I can send to a 3D printer.
+Create CLAUDE.md and README.md and everything needed to resume the session in the future.
+
+2) The head of the knob should be smoother, because I rest my hand on it: a more rounded head at the top. Keep the evolution of the previously created knob versions and number them incrementally.
+
+3) Are you sure that the second part with the numbers fits and snaps into the real knob? Run a simulation; if the answer is no, make version 3, otherwise leave everything as it is and tell me.
+
+4) Move hunyuan.stl and Pomello Lancia.stl into an input folder. Rewrite everything in English instead of Italian. Redo a comfort test of the top of the knob, starting from the original ergonomics contained in hunyuan.stl, and if you think it necessary create a v4.
+
+5) In the README of the project, which will be published on GitHub, add PNGs of the result and the process that was followed: creating a base STL with https://3d.hunyuan.tencent.com/ from the worn knob, then moving to Claude for the modification, using a similar model to let it add the numbering. At the bottom of the README I want PNGs of the result and an MP4 of the knob shown from different angles, slowly tilting it, with the knob coloured differently from the numbering part.
+
+6) The gear numbers are a bit too small in this model: make them a bit bigger, and make the gear part easy to mount and remove (for example, it should be easy to pop it out with a screwdriver, so the snap fit must take this into account).
