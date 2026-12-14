@@ -2,7 +2,10 @@
 
 A 3D-printable replacement for the gear knob of a Lancia Y (Ypsilon 840), rebuilt from photos of my own worn knob.
 
-![restored knob, turning](docs/media/knob_v06.gif)
+[![the restored knob turns, the cap comes off, and the hollow inside is shown from above and from below](docs/media/knob_v06.webp)](docs/media/knob_v06.mp4)
+
+The cap comes off and the knob shows its inside: from above the cavity with the flat screw seat, from below the shaft bore
+with its keyway. Along the stem axis the screw hole goes right through. (Click for the full-quality video.)
 
 It is made of two parts:
 
@@ -31,6 +34,12 @@ The knob was taken off the car and separated into its two pieces, the worn body 
 into a 3D model from ordinary photos, with the online studio of Tencent's Hunyuan 3D:
 **<https://3d.hunyuan.tencent.com/studio/creation/model/high>**
 
+[![in the Hunyuan 3D studio: 8 photos of the gear cap, the 3D model being generated, the finished model of the knob body](docs/media/hunyuan_3d_studio.webp)](docs/media/hunyuan_3d_studio.mp4)
+
+The clip comes from a recording of my own session (click for the full-quality video): the 8 photos of the gear cap in their
+slots, the cap being generated as a cloud of points, and the finished model of the knob body, which I had generated before
+it in the same way. The dark 3D view is brightened and cleaned of video noise to make it readable. The steps were:
+
 1. Take **8 photos** of the piece from different sides: all around it, plus top and bottom.
 2. In the studio choose 模型生成 (*model generation*) → 高模生成 (*high-detail model*) → 图生3D (*image to 3D*).
 3. Select **多视图** (*multi-view*) and drop each photo into the slot of its point of view (2 to 8 photos are accepted).
@@ -45,8 +54,6 @@ into a 3D model from ordinary photos, with the online studio of Tencent's Hunyua
 **The knob body: the generated model in the studio**
 
 ![Hunyuan 3D, generated model of the knob body](input/hunyuan_body.png)
-
-(The panel in this second screenshot shows 2M faces selected, but the downloaded file has 49,978: it is the 50k model.)
 
 **The two models as downloaded**: [`input/hunyuan_body.stl`](input/hunyuan_body.stl) and
 [`input/hunyuan_gear.stl`](input/hunyuan_gear.stl)
@@ -257,10 +264,11 @@ regenerates every picture. The archived `build_vNN.py` files are snapshots and s
 input/       hunyuan_body.stl, hunyuan_gear.stl     Hunyuan 3D models of the worn knob and of its gear cap
              hunyuan_body.png, hunyuan_gear_from_2d.png   screenshots of the Hunyuan 3D studio
              initial_proj_gear_and_body.stl         similar knob, first idea for the gear insert
-scripts/     analyze, build, simulate, measure, comfort, render; versions and raster are helpers; release.sh
+scripts/     analyze, build, simulate, measure, comfort, render; versions and raster are helpers; release.sh;
+             hunyuan_clip (cuts the clip of the Hunyuan 3D studio from the screen recording, not in the repository: 125 MB)
 output/vNN/  STL files, preview.png, meta.json, build_vNN.py   (v01 ... v06)
 reports/     comfort_test.md / .png
-docs/        images/, evolution/ and media/ used by this README
+docs/        images/, evolution/ and media/ (clips) used by this README
 ```
 
-**Full-quality videos:** [turntable](docs/media/knob_v06.mp4) · [evolution](docs/evolution/evolution.mp4)
+**Full-quality videos:** [restored knob](docs/media/knob_v06.mp4) · [Hunyuan 3D studio](docs/media/hunyuan_3d_studio.mp4) · [evolution](docs/evolution/evolution.mp4)

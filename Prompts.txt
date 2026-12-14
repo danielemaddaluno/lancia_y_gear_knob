@@ -32,4 +32,9 @@ In the file "hunyuan_gear.stl" you find an STL of the top part (but the digits h
 
 So start again from the last model, take into account the new information I gave you and try to get an excellent grip comfort of the knob. Also, for the part with the numbers, find a way to make them correctly centred with respect to the shape of the knob. Update all the files needed to be able to start again from an empty session later. In the evolution of the versions, find a way to show them well in README.md, because there are now several versions and the pictures are rather small, so find a way to show them visually in an interesting manner.
 
-8) (while 7 was in progress) Make sure that the part that carries the numbers sits well snapped in, and that it can nevertheless be removed easily with a screwdriver when necessary.
+Make sure that the part that carries the numbers sits well snapped in, and that it can nevertheless be removed easily with a screwdriver when necessary.
+
+8) This prompt is not meant to add a new version (so do not add a new version), but only to make the README.md clearer. Extract from the video "hunyuan_3d_studio.mov" a GIF or a video, something light that I can push to the repository and that can be seen at a good resolution from the README (I mean the GitHub web page), to be used in the section "From 8 photos to a 3D model, with Hunyuan 3D" to show how the 3D models were created and how the final result of the knob came out.
+In the video where the latest model rotates there should be a moment in which it is rotated (exploding the top part with the numbers) and you can see how the hollow part is made, both from below and from above, showing the cut (keyway), and so that you can glimpse from side to side through the screw hole.
+
+9) I corrected the picture hunyuan_body.png, so the text "The panel in this second screenshot shows 2M faces selected, but the downloaded file has 49,978: it is the 50k model." in the README can probably be removed.

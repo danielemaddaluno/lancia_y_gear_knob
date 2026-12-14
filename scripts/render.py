@@ -5,7 +5,7 @@ Usage:
   .venv/bin/python scripts/render.py gallery   [output/vNN]   -> docs/images/*.png
   .venv/bin/python scripts/render.py evolution [output/vNN]   -> docs/evolution/vNN.png (one big card per version)
                                                                  + docs/evolution/evolution.gif / .mp4
-  .venv/bin/python scripts/render.py video     [output/vNN]   -> docs/media/knob_vNN.mp4 + .gif        needs ffmpeg
+  .venv/bin/python scripts/render.py video     [output/vNN]   -> docs/media/knob_vNN.mp4 + .webp       needs ffmpeg
   .venv/bin/python scripts/render.py all       [output/vNN]
 
 A new version needs an entry in VERSIONS below (title of its evolution card).
@@ -18,6 +18,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import grey_closing, map_coordinates, distance_transform_edt
+from scipy.interpolate import PchipInterpolator
 from scipy.spatial import cKDTree
 
 import raster as R
@@ -264,9 +265,10 @@ def card(D, section_only=None):
 _G = {}
 
 
-def _encode(tmp, fps, mp4, gif, gif_w, gif_fps, colors=96):
+def _encode(tmp, fps, mp4, gif=None, gif_w=900, gif_fps=8, colors=96):
     run = lambda *a: subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *a], check=True)
     run("-framerate", str(fps), "-i", os.path.join(tmp, "f%04d.png"), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "slow", "-movflags", "+faststart", mp4)
+    if gif is None: print("saved", mp4, "%.1f MB" % (os.path.getsize(mp4) / 1e6)); return
     run("-framerate", str(fps), "-i", os.path.join(tmp, "f%04d.png"), "-vf", f"fps={gif_fps},scale={gif_w}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors={colors}:stats_mode=diff[p];"
         "[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle", gif)
     print("saved", mp4, gif, "%.1f MB" % (os.path.getsize(gif) / 1e6))
@@ -277,20 +279,65 @@ def _init(Ds):
     _G["ev"] = Ds
 
 
+# Script of the turntable, one row per key time: time (s), azimuth, elevation, look-at point (x, y, z), distance (as the radius
+# of what fits in the frame), cap lifted along its axis, cap moved aside, "inside" look (lamp on, ground shadow off).
+# Elevation +90 looks straight down the stem axis into the cavity, -90 straight up into the shaft bore.
+SHOTS = np.array([
+    #  t     az    el    x    y    z   rad  lift side  in
+    [0.0,   -60,   24,   0,  -8,  49,  60,   0,   0,  0],
+    [1.6,    15,   46,   0,  -8,  49,  60,   0,   0,  0],
+    [3.6,   110,   20,   0,  -8,  49,  60,   0,   0,  0],
+    [5.4,   200,   12,   0,  -8,  49,  60,   0,   0,  0],
+    [6.8,   262,   30,   2,  -8,  50,  62,   0,   0,  0],
+    [7.8,   270,   44,   8,  -7,  52,  66,  24,   0,  0.2],
+    [9.0,   270,   70,  22,  -6,  58,  66,  26,  54,  0.8],
+    [10.4,  270,   88,  14,  -3,  62,  52,  22,  54,  1],
+    [11.4,  270,   90,   5,  -1,  63,  42,  20,  54,  1],
+    [12.6,  270,   90,   5,  -1,  63,  42,  20,  54,  1],
+    [14.6,  270,    0,  24,  -6,  52,  66,  18,  54,  1],
+    [16.6,  270,  -88,  12,  -2,  30,  52,  18,  54,  1],
+    [17.4,  270,  -90,   4,  -1,  20,  40,  18,  54,  1],
+    [18.8,  270,  -90,   4,  -1,  20,  40,  18,  54,  1],
+    [20.6,  270,    0,  18,  -7,  54,  68,  20,  44,  0.6],
+    [21.8,  282,   26,   4,  -8,  55,  70,  18,   0,  0.1],
+    [22.8,  296,   26,   0,  -8,  49,  60,   0,   0,  0],
+    [23.2,  300,   24,   0,  -8,  49,  60,   0,   0,  0]])
+NOTES = [(7.2, 9.6, "the cap snaps out"), (10.0, 13.2, "from above: cavity, screw seat and screw hole"),
+         (16.2, 19.4, "from below: shaft bore with keyway, screw hole")]
+TURN_S = float(SHOTS[-1, 0])
+
+
 def _turn(args):
-    i, n, D, path = args; t = i / n; parts, _, ax = scene(D); c, r = R.bounds_of(parts)
-    u = np.clip((t - 0.62) / 0.30, 0, 1); lift = 17 * np.sin(np.pi * u) ** 2                    # the cap comes off and back on
-    el = 24 + 36 * np.sin(2 * np.pi * t)                          # slowly tilts: numbers, then the side and the bottom
-    el = el + (34 - el) * np.sin(np.pi * u) ** 2
-    img = R.render(lifted(parts, ax, lift), R.camera(c + [0, 0, 2], r, az=-60 + 360 * t, el=el, dist_k=1.2), (960, 960), ground=GROUND)
-    Image.fromarray(img).save(path, compress_level=1)
+    i, fps, D, path = args; t = i / fps; parts, _, ax = scene(D); S = 960
+    az, el, x, y, z, rad, lift, side, inside = PchipInterpolator(SHOTS[:, 0], SHOTS[:, 1:])(t)
+    a, e = np.radians(az), np.radians(el); back = np.array([np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)])
+    up = np.array([-np.sin(e) * np.cos(a), -np.sin(e) * np.sin(a), np.cos(e)])                       # stays valid at the poles
+    P = [parts[0]] + [R.moved(p, ax * lift + [side, 0, 0]) for p in parts[1:]]
+    img = R.render(P, R.camera((x, y, z), rad, view=-back, up=up, dist_k=1.0), (S, S), ground=(*GROUND, 1 - inside), head=0.85 * inside)
+    im = Image.fromarray(img)
+    for t0, t1, text in NOTES:
+        k = min(1, (t - t0) / 0.35, (t1 - t) / 0.35)
+        if k > 0:
+            o = im.copy(); d = ImageDraw.Draw(o); f = font(28); w = d.textlength(text, f)
+            d.rounded_rectangle([S / 2 - w / 2 - 22, S - 78, S / 2 + w / 2 + 22, S - 26], 26, fill=(255, 255, 255)); d.text((S / 2, S - 52), text, font=f, fill=INK, anchor="mm")
+            im = Image.blend(im, o, 0.92 * k)
+    im.save(path, compress_level=1)
 
 
-def video(D, seconds=14, fps=30):
-    os.makedirs(MEDIA, exist_ok=True); tmp = tempfile.mkdtemp(prefix="knob_frames_"); n = seconds * fps
+def save_webp(tmp, fps, out, width, out_fps, quality):
+    """Animated WebP for the README: full colours and several times lighter than a GIF."""
+    fs = sorted(os.path.join(tmp, f) for f in os.listdir(tmp) if f.endswith(".png")); n = int(len(fs) * out_fps / fps)
+    def im(k):
+        a = Image.open(fs[min(len(fs) - 1, round(k * fps / out_fps))]).convert("RGB"); return a.resize((width, round(width * a.height / a.width)), Image.LANCZOS)
+    im(0).save(out, save_all=True, append_images=(im(k) for k in range(1, n)), duration=round(1000 / out_fps), loop=0, quality=quality, method=5)
+    print("saved", out, "%.1f MB" % (os.path.getsize(out) / 1e6))
+
+
+def video(D, fps=30):
+    os.makedirs(MEDIA, exist_ok=True); tmp = tempfile.mkdtemp(prefix="knob_frames_"); n = round(TURN_S * fps)
     with Pool(max(1, os.cpu_count() - 2), initializer=_init, initargs=([D],)) as pool:
-        for _ in pool.imap_unordered(_turn, [(i, n, D, os.path.join(tmp, f"f{i:04d}.png")) for i in range(n)], chunksize=4): pass
-    base = os.path.join(MEDIA, f"knob_{name_of(D)}"); _encode(tmp, fps, base + ".mp4", base + ".gif", 480, 12); shutil.rmtree(tmp)
+        for _ in pool.imap_unordered(_turn, [(i, fps, D, os.path.join(tmp, f"f{i:04d}.png")) for i in range(n)], chunksize=4): pass
+    base = os.path.join(MEDIA, f"knob_{name_of(D)}"); _encode(tmp, fps, base + ".mp4"); save_webp(tmp, fps, base + ".webp", 720, 15, 82); shutil.rmtree(tmp)
 
 
 HOLD, FADE, EFPS = 26, 8, 15                                      # frames per version, cross-fade, frames per second

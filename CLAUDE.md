@@ -14,6 +14,8 @@ knob, plus a snap-in gear cap with the numbers. The project will be published on
 - `hunyuan_gear.stl`: Hunyuan 3D model of the original gear cap. Digits lost. Own scale and orientation. Four clips.
 - `hunyuan_body.png`, `hunyuan_gear_from_2d.png`: screenshots of the Hunyuan studio, used in the README. The second one shows
   the 8 photos of the cap: the only pictures of the real part, and proof of the pattern `1 3 5 / 2 4 R`.
+- `hunyuan_3d_studio.mov`: the user's screen recording of the Hunyuan studio (24 s, 125 MB). **Gitignored: GitHub refuses files
+  above 100 MB.** Only its short clip is published (`scripts/hunyuan_clip.py`).
 - `initial_proj_gear_and_body.stl` (was `Pomello Lancia.stl`): similar knob, only inspiration for v01. Origin and licence
   unknown: check them before publishing.
 
@@ -51,7 +53,11 @@ knob, plus a snap-in gear cap with the numbers. The project will be published on
 5. `scripts/comfort.py`: every version against the original knob **with its cap** → `reports/comfort_test.md` / `.png`, plus
    `docs/images/comfort_test.png`.
 6. `scripts/render.py preview|gallery|evolution|video|all [output/vNN]` → `output/vNN/preview.png`, `docs/images/*`,
-   `docs/evolution/vNN.png` + `evolution.gif/.mp4`, `docs/media/knob_vNN.mp4/.gif`. Card titles in its `VERSIONS` dict.
+   `docs/evolution/vNN.png` + `evolution.gif/.mp4`, `docs/media/knob_vNN.mp4/.webp`. Card titles in its `VERSIONS` dict.
+   The knob video follows the key frames in `SHOTS`: turntable, cap off and aside, straight look into the cavity from above,
+   into the bore and keyway from below (screw hole seen right through), cap back on. The user asked for this sequence: keep it.
+7. `scripts/hunyuan_clip.py` → `docs/media/hunyuan_3d_studio.mp4/.webp`: captioned clip for the README, from the recording.
+   Independent of the knob version, so `release.sh` does not run it.
 - Helpers: `versions.py` (loading parts of any version, lever pose, blade), `raster.py` (numpy z-buffer renderer).
 
 ## AUTOMATIC RULE: new knob version => regenerate the README assets
@@ -79,6 +85,8 @@ Whenever a new knob version is generated (any design change), ALWAYS do, without
 - Waiting for the user: test print of v06 (cap snap force, 2 mm neck, depth on the lever).
 
 ## Pitfalls
+- README animations: use animated WebP (`save_webp`), not GIF. Same clip: 3 MB in full colour against 13–24 MB with banding.
+  GitHub serves WebP files unchanged, so they animate. Videos in the repository do not play inside a README, only as links.
 - `trimesh.split()` of the assembled preview works only for v01–v03 (later, cap and seat share vertices): use
   `versions.load_parts()`, which loads the single STLs and places the cap with `insert_transform`.
 - Coincident faces in booleans give non-manifold edges in the STL. Export through `to_clean_tm()`, use smooth lofts instead

@@ -15,6 +15,6 @@ $PY scripts/simulate.py "$D" | tee /dev/stderr | grep -q "VERDICT: PASS" || { ec
 $PY scripts/measure.py  "$D" | tee /dev/stderr | grep -q "VERDICT: PASS" || { echo "ERROR: caliper check FAILED for $D"; exit 1; }
 cp scripts/build.py "$D/build_v$(printf %02d "$V").py"
 $PY scripts/comfort.py                     # reports/comfort_test.md/.png (all versions)
-$PY scripts/render.py all "$D"             # preview.png, docs/images/*, docs/evolution/*, docs/media/knob_vNN.mp4/.gif
+$PY scripts/render.py all "$D"             # preview.png, docs/images/*, docs/evolution/*, docs/media/knob_vNN.mp4/.webp
 echo "DONE $D. Now update README.md by hand: file links (vNN), evolution section (new card on top, old one into <details>),"
 echo "video links, results tables, key dimensions; and the Status in CLAUDE.md. Delete the old docs/media/knob_v* files."

@@ -3,3 +3,5 @@ build/
 __pycache__/
 *.pyc
 .DS_Store
+# screen recordings: above the 100 MB file limit of GitHub
+input/*.mov

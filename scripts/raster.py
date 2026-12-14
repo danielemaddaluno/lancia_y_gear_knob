@@ -97,8 +97,9 @@ def _fragments(P, Z, W, H):
     return [np.concatenate(k) for k in zip(*out)]
 
 
-def render(parts, cam, size=(1000, 1000), ss=2, bg=((0.975, 0.977, 0.985), (0.83, 0.85, 0.885)), ground=None, ao=1.0):
-    """Returns an (H, W, 3) uint8 image. ground = (x, y, radius) of the soft shadow on the plane z = 0, or None."""
+def render(parts, cam, size=(1000, 1000), ss=2, bg=((0.975, 0.977, 0.985), (0.83, 0.85, 0.885)), ground=None, ao=1.0, head=0.0):
+    """Returns an (H, W, 3) uint8 image. ground = (x, y, radius[, strength]) of the soft shadow on the plane z = 0, or None.
+    head: strength of a lamp next to the camera, to look into holes."""
     W, H = size[0] * ss, size[1] * ss
     tri, vn, col, sp, sh = [], [], [], [], []
     for p in parts:
@@ -114,7 +115,7 @@ def render(parts, cam, size=(1000, 1000), ss=2, bg=((0.975, 0.977, 0.985), (0.83
     img = _background(cam, W, H, bg, ground)
     b = bary[k][:, :, None]; tt = t[k]
     n = (vn[tt] * b).sum(1); n /= np.linalg.norm(n, axis=1, keepdims=True)
-    img[hit] = _shade(n, (col[tt] * b).sum(1), sp[tt], sh[tt], cam)
+    img[hit] = _shade(n, (col[tt] * b).sum(1), sp[tt], sh[tt], cam, head)
     img = img.reshape(H, W, 3)
     if ao: img *= _occlusion(depth.reshape(H, W), ss, ao)[..., None]
     img = img.reshape(size[1], ss, size[0], ss, 3).mean((1, 3))
@@ -130,16 +131,17 @@ def _background(cam, W, H, bg, ground):
         d = cam["f"] + X[..., None] * cam["r"] + Y[..., None] * cam["u"]
         dz = d[..., 2]; k = np.where(dz < -1e-4, -cam["eye"][2] / np.minimum(dz, -1e-4), np.inf)
         q = np.hypot(cam["eye"][0] + k * d[..., 0] - ground[0], cam["eye"][1] + k * d[..., 1] - ground[1]) / ground[2]
-        sh = 0.42 * np.exp(-np.minimum(q, 9) ** 2 * 1.6) * min(1, (-cam["f"][2] - 0.03) / 0.1)
+        sh = 0.42 * (ground[3] if len(ground) > 3 else 1.0) * np.exp(-np.minimum(q, 9) ** 2 * 1.6) * min(1, (-cam["f"][2] - 0.03) / 0.1)
         img *= (1 - sh.reshape(-1, 1))
     return img
 
 
-def _shade(n, base, spec, shin, cam):
+def _shade(n, base, spec, shin, cam, head=0.0):
     lights = [(-0.55 * cam["r"] + 0.85 * cam["u"] - 0.6 * cam["f"], 0.82),   # key: upper left, front
               (0.95 * cam["r"] + 0.15 * cam["u"] - 0.35 * cam["f"], 0.34),   # fill: right
               (0.25 * cam["r"] + 0.9 * cam["u"] + 0.75 * cam["f"], 0.42)]    # rim: behind, above
     out = base * (0.26 + 0.10 * (n @ cam["u"])[:, None])
+    if head: out = out + head * np.clip(-(n @ cam["f"]), 0, None)[:, None] * base * np.clip(1 - 1.25 * base.mean(1, keepdims=True), 0, 1)   # dark parts only
     for l, k in lights:
         l = l / np.linalg.norm(l); h = l - cam["f"]; h = h / np.linalg.norm(h)
         out = out + k * (np.clip(n @ l, 0, None)[:, None] * base + (spec * np.clip(n @ h, 0, None) ** shin)[:, None])
