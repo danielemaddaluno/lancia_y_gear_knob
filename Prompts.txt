@@ -18,3 +18,18 @@ Create CLAUDE.md and README.md and everything needed to resume the session in th
 5) In the README of the project, which will be published on GitHub, add PNGs of the result and the process that was followed: creating a base STL with https://3d.hunyuan.tencent.com/ from the worn knob, then moving to Claude for the modification, using a similar model to let it add the numbering. At the bottom of the README I want PNGs of the result and an MP4 of the knob shown from different angles, slowly tilting it, with the knob coloured differently from the numbering part.
 
 6) The gear numbers are a bit too small in this model: make them a bit bigger, and make the gear part easy to mount and remove (for example, it should be easy to pop it out with a screwdriver, so the snap fit must take this into account).
+
+7) Explain somewhere that I used the site "https://3d.hunyuan.tencent.com/studio/creation/model/high" for the 3D modelling, starting from 8 2D photos and using the "多视图" (multi-view) function with 50k as "模型面数" (number of faces). I would like this procedure that I followed to be documented: in README.md add the three pictures I put in, hunyuan_body and hunyuan_gear_from_2d.png, to document how the faithful 3D modelling was done.
+
+I then renamed the file hunyuan.stl to hunyuan_body.stl and the file "Pomello Lancia Y.stl" to "initial_proj_gear_and_body.stl".
+
+The distance between the base of the cylinder at the bottom and the lower side of the narrowing for the screw (the small inner hole) must be 61 mm. The width of the screw neck (the inner narrowing that lets the screw through) is already correct (so do NOT change the width of the hole): I have already printed it and the screw passes perfectly. However, I would like the neck to be 2 mm high (in the real knob it is 1 mm, but that is made of metal, so I would like something strong enough; I think 2 mm can be enough, if you think not leave it as it is now, I believe it is now about 3 mm).
+In the upper, fat part of the knob, the distance from the flat part where the screw is then inserted (in the hole) is 28 mm on the high side and 24 mm on the low side (because that area is tilted in the original knob).
+
+Please do ABSOLUTELY not change the part related to the width of the circumferences, that is the width of the outer cylinder, the width of the inner hollow cylinder and the width of the cut, because I have printed them and they are perfect! Only the distance between the base of the cylinder and the narrowing that is used to fix the knob with the screw has to be adjusted correctly.
+
+In the file "hunyuan_gear.stl" you find an STL of the top part (but the digits have disappeared).
+
+So start again from the last model, take into account the new information I gave you and try to get an excellent grip comfort of the knob. Also, for the part with the numbers, find a way to make them correctly centred with respect to the shape of the knob. Update all the files needed to be able to start again from an empty session later. In the evolution of the versions, find a way to show them well in README.md, because there are now several versions and the pictures are rather small, so find a way to show them visually in an interesting manner.
+
+8) (while 7 was in progress) Make sure that the part that carries the numbers sits well snapped in, and that it can nevertheless be removed easily with a screwdriver when necessary.

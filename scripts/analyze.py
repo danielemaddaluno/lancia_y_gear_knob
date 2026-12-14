@@ -2,13 +2,15 @@
 
 The scan has arbitrary units: the scale S is set so that the mean radius of the stem cylinder (z 0.08-0.38 in
 scan units) becomes 11 mm (measured stem diameter 22 mm); c0 is the stem axis. build.py reads S and c0 from here.
+edge_hi / edge_lo (v06+) are the scaled heights of the high (+y) and low (-y) edge of the screw opening in the
+head, on the symmetry plane: build.py compares them with the caliper measurements to correct the height of the scan.
 The file also stores horizontal polar profiles of the scan (used by v01-v03; v04+ re-slices the scan itself).
-Usage: .venv/bin/python scripts/analyze.py [input/hunyuan.stl]
+Usage: .venv/bin/python scripts/analyze.py [input/hunyuan_body.stl]
 """
-import sys, numpy as np, trimesh
+import os, sys, numpy as np, trimesh
 from shapely.geometry import Polygon, LineString, Point
 from scipy.ndimage import maximum_filter1d, minimum_filter1d, gaussian_filter1d
-SRC = sys.argv[1] if len(sys.argv) > 1 else "input/hunyuan.stl"
+SRC = sys.argv[1] if len(sys.argv) > 1 else "input/hunyuan_body.stl"
 NT = 180
 m = trimesh.load(SRC)
 def loops(z):
@@ -22,6 +24,14 @@ c0 = pts.mean(0)
 rmean = np.linalg.norm(pts - c0, axis=1).mean()
 S = 11.0 / rmean
 print("axis", c0, "scale", S, "height mm", m.bounds[1, 2] * S)
+# edges of the screw opening (high side +y, low side -y), median of nine sections around the symmetry plane
+hi, lo = [], []
+for x in np.linspace(-4, 4, 9) / S:
+    P3 = np.vstack(m.section([1, 0, 0], [c0[0] + x, 0, 0]).discrete)
+    y, z = (P3[:, 1] - c0[1]) * S, P3[:, 2] * S
+    hi.append(z[(y > 3) & (y < 9) & (z > 72)].max()); lo.append(z[(y > -19) & (y < -14) & (z > 72)].max())
+edge_hi, edge_lo = float(np.median(hi)), float(np.median(lo))
+print("screw opening edges: high %.2f mm, low %.2f mm, difference %.2f" % (edge_hi, edge_lo, edge_hi - edge_lo))
 th = np.linspace(0, 2 * np.pi, NT, endpoint=False)
 def polar(poly, c, R=1.0, outer=True):
     r = np.zeros(NT)
@@ -46,7 +56,8 @@ for z in zs:
         if h.area > 0.002:
             ci = np.array(h.centroid.coords[0]); ri = polar(h, ci, outer=False)
     rows.append((z, cen, ro, ci, ri))
-np.savez("build/profiles_raw.npz", S=S, c0=c0,
+os.makedirs("build", exist_ok=True)
+np.savez("build/profiles_raw.npz", S=S, c0=c0, edge_hi=edge_hi, edge_lo=edge_lo,
          z=np.array([r[0] for r in rows]), co=np.array([r[1] for r in rows]), ro=np.array([r[2] for r in rows]),
          ci=np.array([r[3] for r in rows]), ri=np.array([r[4] for r in rows]))
 print("slices", len(rows))

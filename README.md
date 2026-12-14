@@ -1,163 +1,266 @@
 # Lancia Y gear knob: restored and 3D printable
 
-This is a 3D-printable replacement for the gear knob of a Lancia Y (Ypsilon 840). It was rebuilt from a 3D
-model of my own worn knob. The project has two parts:
+A 3D-printable replacement for the gear knob of a Lancia Y (Ypsilon 840), rebuilt from photos of my own worn knob.
 
-- **The knob body.** The worn top is rebuilt "as new" while keeping the original ergonomics. It has the shaft
-  bore with its keyway and a hole for the fixing screw.
-- **A snap-in gear insert** with the shift pattern `1 3 5 / 2 4 R`. The numbers are large and engraved, so they
-  stay readable without being felt under the palm. A flat screwdriver can pop the insert out.
+![restored knob, turning](docs/media/knob_v06.gif)
 
-Both parts come in one STL, ready to slice: [`output/v05/knob_and_insert_v05.stl`](output/v05/knob_and_insert_v05.stl).
+It is made of two parts:
 
-## How it was made
+- **The knob body**: the worn head rebuilt "as new" with the original ergonomics, the shaft bore with its keyway, and
+  the neck that the fixing screw clamps on the gear lever.
+- **A snap-in gear cap** with the pattern `1 3 5 / 2 4 R`. The numbers are 9 mm high and centred on the head. They are
+  engraved, so the palm does not feel them. The cap clicks in firmly and comes out with a flat screwdriver.
 
-1. **Real knob → 3D model with Hunyuan 3D.** I took the worn knob off the car, removed the gear-pattern top, and
-   generated a realistic 3D model with [Hunyuan 3D](https://3d.hunyuan.tencent.com/)
-   ([`input/hunyuan.stl`](input/hunyuan.stl)). The shape is right, but the model has no real size, the top rim
-   is worn and chipped, and the inner bore is missing.
-2. **Claude for the engineering.** [Claude Code](https://claude.com/claude-code) took over from there, with
-   [`input/Pomello Lancia.stl`](input/Pomello%20Lancia.stl), a similar existing knob, as the reference for the
-   gear-number insert. Starting from a few measurements taken with a caliper (stem Ø22 mm; shaft bore Ø11 mm,
-   13 mm measured across the 3 mm wide keyway), the Python pipeline in [`scripts/`](scripts):
-   - scales the scan so the stem is exactly Ø22 mm and finds the stem axis;
-   - reslices the scan with planes that tilt smoothly from horizontal (stem) to the original top plane (head).
-     Each slice is cleaned (chips filled, Fourier low-pass) and the stack is smoothed;
-   - fits the **original top plane** on the rim (tilted 11°, apex about 85.5 mm above the base). Wear only
-     removes material, so the fit uses an upper envelope. It then rebuilds the worn top analytically: original
-     slope, uniform edges, and a shoulder rounded with R6 where the palm rests;
-   - adds the shaft bore, keyway and screw hole, and the pocket with a ledge for the insert;
-   - builds the insert: lid, short skirt with 8 snap tabs, numbers auto-sized to the lid and engraved 0.8 mm,
-     a gentle 1.4 mm dome;
-   - checks every version: watertight meshes, a **fit simulation** for the insert and a **palm-comfort test**
-     against the original;
-   - renders the images and the video in this README.
-3. **Iterations.** Every design iteration is kept in `output/vNN/`, with the STLs, a preview and the exact
-   script that generated it.
-
-| Version | What changed |
-|---|---|
-| v01 | First rebuild: clean body, top cut flat at 77 mm, shaft bore + keyway, screw hole, snap-in gear insert |
-| v02 | Smoother head, top edge rounded with R6 |
-| v03 | Insert fit redesigned after the fit simulation found ~8 mm of play and no stop: a ledge for the lid plus 8 short snap tabs |
-| v04 | **Original ergonomics restored** after the comfort test: v03 was 8–11 mm too low and flat, while the original top is tilted 11° and rises to ~85–88 mm. The original slope and shoulder were rebuilt from the scan |
-| v05 | **Bigger numbers** (7.25 mm instead of 5.5 mm) thanks to an insert opening 3 mm wider per side. **Screwdriver removal**: two 5 mm notches at the lid edge, a softer snap back angle (29°) and a relief groove under the ledge |
-
-## Print
-
-| File (latest: `output/v05/`) | Content |
-|---|---|
-| `knob_and_insert_v05.stl` | **Both parts**, laid out for printing |
-| `knob_body_v05.stl` / `gear_insert_v05.stl` | Single parts |
-| `assembled_preview_v05.stl` | Insert mounted in the body, for checking only (**do not print**) |
-
-- **Material:** PETG or ASA. A car interior gets hot, so avoid PLA.
-- **Body:** stands upright on its base. Use 4 perimeters and 30–40 % infill. Use tree supports from the build
-  plate under the head, which overhangs on the front side.
-- **Insert:** numbers up, tabs down, layer height 0.12–0.16 mm for crisp digits. The engraved digits can be
-  filled with paint, or printed in another colour by changing filament at the last 0.8 mm.
-- **Fit tuning:** if the insert is too tight or too loose, change `SNAP` / `CLEAR` in `scripts/build.py` and
-  regenerate.
-
-### Assembly and removal
-
-1. Slide the body onto the gear lever. The keyway sets the rotation.
-2. Through the opening, put the fixing screw in and tighten it (M6 assumed, Ø6.5 mm hole, Ø13 mm seat). The
-   screw head fits through the opening.
-3. Press the insert in until the lid sits on the ledge, and the tabs click under it. It fits both ways round
-   (it is symmetric under a 180° turn).
-4. **To remove it**, put a small flat screwdriver into one of the two notches at the sides of the lid. Slide the
-   tip under the lid edge and twist or lever it. The 29° back angle on the tabs lets the insert pop out without
-   breaking them.
-
-## Key dimensions (mm)
+**Ready to slice:** [`output/v06/knob_and_insert_v06.stl`](output/v06/knob_and_insert_v06.stl) (GitHub shows STL files in
+an interactive 3D viewer).
 
 | | |
 |---|---|
-| Stem / shaft bore | Ø22 outside, Ø11 bore + 3 mm keyway (13 mm across), 28 deep, entry chamfer |
-| Screw | vertical Ø6.5 hole from the bore to the cup floor, Ø13 flat seat |
-| Height | 88 (top plane tilted 11°, as the original) |
-| Insert | lid 26.8 × 26.7, 2.6 thick + 1.4 dome, flush with the lip; skirt 4.6 deep, 8 tabs, 0.25 radial snap |
-| Numbers | 7.25 high, bold, engraved 0.8, with a small H gate |
+| ![restored knob](docs/images/knob_hero.png) | ![gear cap seen from above](docs/images/knob_top_numbers.png) |
+| ![cap lifted](docs/images/knob_exploded.png) | ![side view](docs/images/knob_side.png) |
+
+**Contents:** [How it was made](#how-it-was-made) · [Evolution](#evolution) · [Print](#print) ·
+[Assembly and removal](#assembly-and-removal) · [Dimensions](#key-dimensions) · [Verification](#verification) ·
+[Regenerate](#regenerate)
+
+## How it was made
+
+### 1. From 8 photos to a 3D model, with Hunyuan 3D
+
+The knob was taken off the car and separated into its two pieces, the worn body and the gear cap. Each piece was turned
+into a 3D model from ordinary photos, with the online studio of Tencent's Hunyuan 3D:
+**<https://3d.hunyuan.tencent.com/studio/creation/model/high>**
+
+1. Take **8 photos** of the piece from different sides: all around it, plus top and bottom.
+2. In the studio choose 模型生成 (*model generation*) → 高模生成 (*high-detail model*) → 图生3D (*image to 3D*).
+3. Select **多视图** (*multi-view*) and drop each photo into the slot of its point of view (2 to 8 photos are accepted).
+4. Model version: 3D生成 V3.6. Set **模型面数** (*number of faces*) to **50k**, which is plenty for this shape and keeps the
+   files light.
+5. Press 立即生成 (*generate now*), then download the result as STL.
+
+**The gear cap: the 8 photos in the multi-view slots, with 50k faces selected**
+
+![Hunyuan 3D, multi-view input of the gear cap](input/hunyuan_gear_from_2d.png)
+
+**The knob body: the generated model in the studio**
+
+![Hunyuan 3D, generated model of the knob body](input/hunyuan_body.png)
+
+(The panel in this second screenshot shows 2M faces selected, but the downloaded file has 49,978: it is the 50k model.)
+
+**The two models as downloaded**: [`input/hunyuan_body.stl`](input/hunyuan_body.stl) and
+[`input/hunyuan_gear.stl`](input/hunyuan_gear.stl)
+
+![the two Hunyuan 3D models](docs/images/hunyuan_models.png)
+
+The shape is faithful, including the wear: chipped rim, scratches, the ring marks on the stem. What the models do not
+have is a real size, the shaft bore and the digits on the cap, which were lost.
+
+### 2. From the 3D model to a printable part, with Claude
+
+[Claude Code](https://claude.com/claude-code) did the engineering, from the two models, a few caliper measurements and
+[`input/initial_proj_gear_and_body.stl`](input/initial_proj_gear_and_body.stl), a similar knob that gave the first idea
+for a separate part with the numbers. The Python pipeline in [`scripts/`](scripts):
+
+- **scales** the scan to the real stem (Ø22 mm) and corrects its height (+3.3 %) so that the screw opening matches the
+  caliper: 28 mm above the screw seat on the high side, 24 mm on the low side;
+- **recovers the original palm surface**. The original cap covered almost the whole head, so the surface under the palm is
+  the top of the cap, not the rim of the body. It is rebuilt from the seat of the cap in the body scan, plus the 2 mm
+  thickness of the cap;
+- **rebuilds the head** as one smooth closed solid, without the wear: smooth side walls and a rounded shoulder;
+- **cuts the gear cap out of that solid**, so cap and body are flush by construction. The outline of the cap is the outline
+  of the head, 5 mm further in, and the numbers are centred on it;
+- adds the **bore, keyway, screw neck**, snap tabs and screwdriver notch;
+- **checks every version**: fit simulation, caliper check of the STL files, palm comfort against the original;
+- renders every picture and video on this page.
+
+| Hunyuan 3D model → restored knob | Sections: original, v03, v05, v06 |
+|---|---|
+| ![before and after](docs/images/original_vs_restored.png) | ![sections](docs/images/profiles.png) |
+
+The requests that drove each step are in [`Prompts.txt`](Prompts.txt).
+
+## Evolution
+
+![the six versions, one after the other](docs/evolution/evolution.gif)
+
+Each card shows the knob, its numbers, what changed on the surface since the previous version (red = higher, blue = lower)
+and a dimensioned section. Every version is kept in `output/vNN/` with its STL files and the script that generated it.
+
+<details open>
+<summary><b>v06: full-size cap, centred numbers, real depths</b> (current)</summary>
+<br>
+
+![v06](docs/evolution/v06.png)
+
+- **Fits the lever**: the bore is 61 mm deep (it was 28) and the screw neck is 2 mm thick (it was 6.6). Stem, bore and
+  keyway widths are unchanged, because they were printed and fit perfectly.
+- **Better grip**: the scan of the cap showed that v04 and v05 had copied the seat *under* the original cap. They were
+  almost 5 mm too low under the palm. v06 follows the real palm surface.
+- **Numbers centred** on the head, and bigger (9 mm instead of 7.25).
+- **Cap**: no play, one way round only, one screwdriver notch with an undercut where the blade gets a real grip.
+
+[`knob_and_insert_v06.stl`](output/v06/knob_and_insert_v06.stl) · [all files](output/v06)
+</details>
+
+<details open>
+<summary><b>v05: bigger numbers, screwdriver notches</b></summary>
+<br>
+
+![v05](docs/evolution/v05.png)
+
+Opening 3 mm wider per side, so the numbers grow from 5.5 to 7.25 mm. Two notches for a screwdriver and softer snap tabs.
+
+[`knob_and_insert_v05.stl`](output/v05/knob_and_insert_v05.stl) · [all files](output/v05)
+</details>
+
+<details open>
+<summary><b>v04: tilted top, as on the original</b></summary>
+<br>
+
+![v04](docs/evolution/v04.png)
+
+A comfort test showed that the flat top was much lower than the original. The top is now tilted 11° with the original slope.
+
+[`knob_and_insert_v04.stl`](output/v04/knob_and_insert_v04.stl) · [all files](output/v04)
+</details>
+
+<details open>
+<summary><b>v03: the insert gets a ledge and real snap tabs</b></summary>
+<br>
+
+![v03](docs/evolution/v03.png)
+
+A fit simulation found that the insert of v02 had nothing to rest on. It now sits on a ledge, held by 8 short snap tabs.
+
+[`knob_and_insert_v03.stl`](output/v03/knob_and_insert_v03.stl) · [all files](output/v03)
+</details>
+
+<details open>
+<summary><b>v02: smoother head, rounded top edge</b></summary>
+<br>
+
+![v02](docs/evolution/v02.png)
+
+The top edge is rounded with a 6 mm radius where the hand rests.
+
+[`knob_and_insert_v02.stl`](output/v02/knob_and_insert_v02.stl) · [all files](output/v02)
+</details>
+
+<details open>
+<summary><b>v01: first rebuild, flat top, snap-in insert</b></summary>
+<br>
+
+![v01](docs/evolution/v01.png)
+
+Clean body from the scan, top cut flat at 77 mm, shaft bore with keyway, screw hole and a separate insert with the numbers.
+
+[`knob_and_insert_v01.stl`](output/v01/knob_and_insert_v01.stl) · [all files](output/v01)
+</details>
+
+## Print
+
+| File in [`output/v06/`](output/v06) | Content |
+|---|---|
+| [`knob_and_insert_v06.stl`](output/v06/knob_and_insert_v06.stl) | **Both parts**, laid out for printing |
+| [`knob_body_v06.stl`](output/v06/knob_body_v06.stl), [`gear_insert_v06.stl`](output/v06/gear_insert_v06.stl) | Single parts |
+| [`gear_numbers_inlay_v06.stl`](output/v06/gear_numbers_inlay_v06.stl) | Optional: the digits as a solid that fills the engraving, for two-colour printing |
+| [`assembled_preview_v06.stl`](output/v06/assembled_preview_v06.stl) | Cap mounted on the body, for checking only (**do not print**) |
+
+![print layout](docs/images/print_layout.png)
+
+- **Material:** PETG or ASA. A car interior gets hot, so avoid PLA.
+- **Body:** upright on its base, 4 perimeters, 30–40 % infill, tree supports from the build plate under the head. The inner
+  cavity is shaped to print without supports. The underside of the screw neck is a small ring over the bore that the
+  slicer bridges. The neck carries the screw, so print the layers from 58 to 66 mm with 100 % infill.
+- **Cap:** numbers up, tabs down, 0.12 mm layers for a smooth dome, supports under the wings around the tabs. Fill the
+  engraved digits with paint, or use the inlay STL with a second colour.
+- **Fit tuning:** if the cap is too tight or too loose on your printer, change `SNAP` (tabs) or `CLEAR` (gap around the
+  cap) in `scripts/build.py` and regenerate.
+
+## Assembly and removal
+
+1. Slide the body onto the gear lever. The keyway sets the rotation.
+2. Put the screw in through the opening and tighten it on the flat seat. A washer spreads the load on the 2 mm neck. Use
+   moderate torque: it is plastic, not metal as in the original.
+3. Press the cap in, `1 3 5` on the high side where the notch is, until it clicks. It fits only this way round.
+4. **To remove it**, put a flat screwdriver (blade up to 5 × 0.8 mm) into the notch behind `3`, lean it outwards so that
+   the tip goes under the cap, and push the handle down. The cap pops out and can be pressed in again.
+
+![how to remove the cap](docs/images/cap_removal.png)
+
+![underside of the cap: 8 snap tabs](docs/images/cap_underside.png)
+
+## Key dimensions
+
+<img src="docs/images/section_dimensions.png" alt="dimensioned section" width="420">
+
+| mm | v06 | |
+|---|---|---|
+| Stem, outer diameter | 22 | measured on the real knob, printed and verified |
+| Shaft bore | Ø11, 13 across the keyway, keyway 3 wide | measured, printed and verified |
+| Base → underside of the screw neck | 61 | measured |
+| Screw neck | 2 thick, Ø6.5 hole | 1 mm of metal in the original; hole printed and verified |
+| Screw seat → edge of the opening | 28 high side, 24 low side | measured |
+| Overall height | 94 | about 1 more than the original, because of the thicker neck |
+| Gear cap | 37.6 × 41.9, 2.6 thick, 0.2 gap all around | |
+| Numbers | 9 high, engraved 0.8 | |
 
 ## Verification
 
-- **Fit** (`scripts/simulate.py output/v05`): the insert is pushed along its tilted axis and its overlap with
-  the body is measured. **v05 passes every check:** it seats without interference, hits a hard stop 0.5 mm
-  deeper, has no axial play, and snaps in while entering. A 3.5 × 0.6 mm screwdriver blade fits in both
-  notches, and its tip reaches 1.2 mm under the lid.
-- **Palm comfort** (`scripts/comfort.py`, full results in [`reports/comfort_test.md`](reports/comfort_test.md)):
-  each version is compared with the original scan, in the frame of the original top. The contact test models a
-  cupped palm pressing on a soft-tissue layer. It is a simple model, good for comparing versions, not a
-  validated biomechanical simulation.
+These are checks on the digital model. v06 has not been printed yet.
 
-| model | rim apex / tilt | palm-surface deviation RMS | flank deviation RMS | 20 N palm contact: area / peak pressure |
+- **Caliper check** (`scripts/measure.py`): measures the exported STL files. Every measured dimension above is within 0.1 mm,
+  the cross-section of the stem is identical to v05, and the numbers are centred on both the head and the cap.
+- **Fit** (`scripts/simulate.py`): pushes the cap in along its axis and measures the overlap with the body. It seats without
+  interference, stops hard, has no play in any direction, and snaps. A straight 5 × 0.8 mm blade reaches 1.8 mm under
+  the edge, and the cap levers out without jamming. Estimated forces in PETG: about 77 N to push it in, 65 N to pull it
+  straight out, and about 1 N on the handle of a screwdriver. The tabs bend 1.3 %, below the 2 % limit used for PETG.
+- **Palm comfort** (`scripts/comfort.py`, [full report](reports/comfort_test.md)): compares each version with the original
+  knob, cap included.
+
+| | palm height / tilt | distance from the original palm surface (RMS) | flanks (RMS) | palm contact at 20 N: area / peak |
 |---|---|---|---|---|
-| original scan | 85.6 mm / 11° | – | – | 19.5 cm² / 23 kPa |
-| v03 | 77.0 mm / 0° | 6.7 mm | 2.1 mm | 19.8 cm² / 24 kPa (off-centre by 18 mm) |
-| v05 | 84.8 mm / 10.8° | 1.7 mm | 0.6 mm | 22.1 cm² / 18 kPa |
+| original | 90.7 mm / 16.5° | – | – | 18.1 cm² / 18 kPa |
+| v03 | 77.9 mm / 2.4° | 12.7 mm | 3.1 mm | 20.0 cm² / 23 kPa |
+| v05 | 85.5 mm / 13.9° | 4.9 mm | 1.1 mm | 22.2 cm² / 18 kPa |
+| **v06** | **91.3 mm / 17.0°** | **0.65 mm** | **0.6 mm** | **18.4 cm² / 17 kPa** |
+
+![palm comfort](docs/images/comfort_test.png)
+
+v06 is built from the same recovered surface it is compared with, so a small distance is expected: it shows that the
+original shape was kept, not that a hand has tested it. The contact test is a simple model of a cupped palm on soft
+tissue. It is good for comparing versions, not a validated biomechanical simulation.
 
 ## Assumptions to check on the car
 
-- The fixing screw is **vertical**, reached through the insert opening. If yours is a cross pin, a transverse
-  hole has to be added.
-- Bore depth (28 mm) and screw size (M6) are estimates.
-- The keyway direction (`KEY_ANGLE`) and the gear pattern (`GEAR_ROWS`, R bottom right) are set in
-  `scripts/build.py`.
+- Screw size: the Ø6.5 hole suits an M6. The head or washer can be up to Ø12 to pass straight through the opening.
+- Keyway direction (`KEY_ANGLE`): it faces the high side, gears 1 3 5. Change it if your lever has it elsewhere.
 
 ## Regenerate
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt     # ffmpeg is also needed for the video
-.venv/bin/python scripts/analyze.py                 # scale + axis of the scan -> build/profiles_raw.npz
-.venv/bin/python scripts/build.py                   # STLs -> output/vNN/ (NN = VERSION in build.py)
-.venv/bin/python scripts/simulate.py output/v05     # insert fit + screwdriver access
-.venv/bin/python scripts/comfort.py                 # palm comfort vs the original -> reports/
-.venv/bin/python scripts/render.py all output/v05   # preview.png, docs/images/*, docs/media/*.mp4
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt     # ffmpeg is also needed for the videos
+.venv/bin/python scripts/analyze.py                 # scale and axis of the scan -> build/profiles_raw.npz
+.venv/bin/python scripts/build.py                   # STL files -> output/vNN/ (NN = VERSION in build.py)
+.venv/bin/python scripts/simulate.py output/v06     # cap fit, screwdriver access, forces
+.venv/bin/python scripts/measure.py output/v06      # caliper check of the STL files
+.venv/bin/python scripts/comfort.py                 # palm comfort against the original -> reports/
+.venv/bin/python scripts/render.py all output/v06   # preview, gallery, evolution cards, videos
 ```
 
-For a new version, bump `VERSION` and run `bash scripts/release.sh`: it builds, verifies, archives and regenerates every image and the video.
-
-All parameters (measurements, insert, numbers, notches, smoothing…) are in the `P` dictionary at the top of
-`scripts/build.py`. For a new iteration, bump `VERSION`, rebuild, run the simulation and the comfort test, copy
-the script to `output/vNN/build_vNN.py` and add a row to the version table. The archived `build_v01.py` to
-`build_v03.py` are snapshots from before the files were moved and renamed. They used the old paths and file
-names.
+Every parameter is in the `P` dictionary at the top of `scripts/build.py`. For a new version, bump `VERSION`, add its title
+to `VERSIONS` in `scripts/render.py` and run `bash scripts/release.sh`: it builds, verifies, archives the script and
+regenerates every picture. The archived `build_vNN.py` files are snapshots and still use the file names of their time.
 
 ```
-input/      hunyuan.stl (Hunyuan 3D model of the worn knob), Pomello Lancia.stl (reference knob)
-scripts/    analyze.py, build.py, simulate.py, comfort.py, render.py
-output/vNN/ STLs, preview.png, meta.json, build_vNN.py   (v01 ... v05)
-reports/    comfort_test.md / .png
-docs/       images/ and media/ used by this README
+input/       hunyuan_body.stl, hunyuan_gear.stl     Hunyuan 3D models of the worn knob and of its gear cap
+             hunyuan_body.png, hunyuan_gear_from_2d.png   screenshots of the Hunyuan 3D studio
+             initial_proj_gear_and_body.stl         similar knob, first idea for the gear insert
+scripts/     analyze, build, simulate, measure, comfort, render; versions and raster are helpers; release.sh
+output/vNN/  STL files, preview.png, meta.json, build_vNN.py   (v01 ... v06)
+reports/     comfort_test.md / .png
+docs/        images/, evolution/ and media/ used by this README
 ```
 
-## Gallery (v05)
-
-| | |
-|---|---|
-| ![restored knob](docs/images/knob_hero.png) | ![gear insert, top view](docs/images/knob_top_numbers.png) |
-| ![insert lifted out](docs/images/knob_exploded.png) | ![side view: the 11° top tilt](docs/images/knob_side.png) |
-
-**Hunyuan 3D model of the worn knob vs the restored knob**
-![original vs restored](docs/images/original_vs_restored.png)
-
-**Evolution v01 → v05**
-![evolution](docs/images/evolution.png)
-
-**Sections in the original top-plane frame: original scan (red), v03 (grey), v05 (blue)**
-![sections](docs/images/sections_original_v03_latest.png)
-
-**Palm comfort test: height map and palm pressure at 20 N**
-![comfort test](docs/images/comfort_test.png)
-
-**Print layout**
-![print layout](docs/images/print_layout.png)
-
-### Video
-
-Turntable with a slow tilt: body in anthracite, gear insert in silver, engraved numbers in black.
-
-![turntable](docs/media/knob_v05.gif)
-
-▶ Full-quality MP4: [`docs/media/knob_v05.mp4`](docs/media/knob_v05.mp4)
+**Full-quality videos:** [turntable](docs/media/knob_v06.mp4) · [evolution](docs/evolution/evolution.mp4)
