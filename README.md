@@ -24,7 +24,7 @@ an interactive 3D viewer).
 
 **Contents:** [How it was made](#how-it-was-made) · [Evolution](#evolution) · [Print](#print) ·
 [Assembly and removal](#assembly-and-removal) · [Dimensions](#key-dimensions) · [Verification](#verification) ·
-[Regenerate](#regenerate)
+[Regenerate](#regenerate) · [Final result](#final-result)
 
 ## How it was made
 
@@ -110,7 +110,7 @@ and a dimensioned section. Every version is kept in `output/vNN/` with its STL f
 [`knob_and_insert_v06.stl`](output/v06/knob_and_insert_v06.stl) · [all files](output/v06)
 </details>
 
-<details open>
+<details>
 <summary><b>v05: bigger numbers, screwdriver notches</b></summary>
 <br>
 
@@ -121,7 +121,7 @@ Opening 3 mm wider per side, so the numbers grow from 5.5 to 7.25 mm. Two notche
 [`knob_and_insert_v05.stl`](output/v05/knob_and_insert_v05.stl) · [all files](output/v05)
 </details>
 
-<details open>
+<details>
 <summary><b>v04: tilted top, as on the original</b></summary>
 <br>
 
@@ -132,7 +132,7 @@ A comfort test showed that the flat top was much lower than the original. The to
 [`knob_and_insert_v04.stl`](output/v04/knob_and_insert_v04.stl) · [all files](output/v04)
 </details>
 
-<details open>
+<details>
 <summary><b>v03: the insert gets a ledge and real snap tabs</b></summary>
 <br>
 
@@ -143,7 +143,7 @@ A fit simulation found that the insert of v02 had nothing to rest on. It now sit
 [`knob_and_insert_v03.stl`](output/v03/knob_and_insert_v03.stl) · [all files](output/v03)
 </details>
 
-<details open>
+<details>
 <summary><b>v02: smoother head, rounded top edge</b></summary>
 <br>
 
@@ -154,7 +154,7 @@ The top edge is rounded with a 6 mm radius where the hand rests.
 [`knob_and_insert_v02.stl`](output/v02/knob_and_insert_v02.stl) · [all files](output/v02)
 </details>
 
-<details open>
+<details>
 <summary><b>v01: first rebuild, flat top, snap-in insert</b></summary>
 <br>
 
@@ -215,7 +215,7 @@ Clean body from the scan, top cut flat at 77 mm, shaft bore with keyway, screw h
 
 ## Verification
 
-These are checks on the digital model. v06 has not been printed yet.
+These are checks on the digital model (see [Final result](#final-result) below for the printed part installed in the car).
 
 - **Caliper check** (`scripts/measure.py`): measures the exported STL files. Every measured dimension above is within 0.1 mm,
   the cross-section of the stem is identical to v05, and the numbers are centred on both the head and the cap.
@@ -271,4 +271,16 @@ reports/     comfort_test.md / .png
 docs/        images/, evolution/ and media/ (clips) used by this README
 ```
 
-**Full-quality videos:** [restored knob](docs/media/knob_v06.mp4) · [Hunyuan 3D studio](docs/media/hunyuan_3d_studio.mp4) · [evolution](docs/evolution/evolution.mp4)
+## Final result
+
+v06 was 3D-printed (black body, white snap-in gear cap) and installed on the Lancia Y gear lever.
+
+[![removing the worn knob, fitting the v06 body and tightening the screw, and snapping the gear cap in place](docs/media/installation.gif)](docs/media/installation.mp4)
+
+4× timelapse of the installation in the car: removing the old worn knob with a hex key, sliding the new body onto the lever, tightening the fixing screw, and snapping the gear cap into place ([watch the full-speed video with audio](docs/media/installation.mp4)).
+
+| Front view (`1 3 5 / 2 4 R`) | Side view | Angled view |
+|---|---|---|
+| ![printed v06 gear knob installed in the car, front view](docs/images/result_1.jpg) | ![printed v06 gear knob installed in the car, side view](docs/images/result_2.jpg) | ![printed v06 gear knob installed in the car, angled view](docs/images/result_3.jpg) |
+
+**Full-quality videos:** [restored knob](docs/media/knob_v06.mp4) · [Hunyuan 3D studio](docs/media/hunyuan_3d_studio.mp4) · [evolution](docs/evolution/evolution.mp4) · [installation in the car](docs/media/installation.mp4)
